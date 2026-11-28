@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
 import motif16 from "@/public/motif-16.svg";
 import CampaignWizard from "./CampaignWizard";
 
@@ -8,7 +10,15 @@ export const metadata = {
     "Set up your Village Boost campaign: the basics, your story, funding goal and rewards.",
 };
 
-export default function StartCampaignPage() {
+export default async function StartCampaignPage() {
+  // proxy.ts already redirects logged-out visitors; this is the second check
+  // the Next.js auth guide recommends, close to the page itself.
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login?next=/start-campaign");
+
   return (
     <main className="relative overflow-x-clip bg-paper pt-32 pb-20 lg:pt-40 lg:px-30 md:px-8 px-4">
       <div className="mx-auto max-w-7xl">

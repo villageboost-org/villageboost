@@ -38,7 +38,7 @@ export async function proxy(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser()
 
-    const protectedRoutes = ['/dashboard']
+    const protectedRoutes = ['/dashboard', '/start-campaign']
     const isProtectedRoute = protectedRoutes.some((route) =>
       request.nextUrl.pathname.startsWith(route)
     )
@@ -46,6 +46,9 @@ export async function proxy(request: NextRequest) {
     if (isProtectedRoute && !user) {
       const url = request.nextUrl.clone()
       url.pathname = '/login'
+      // Remember where they were going, so login can send them back
+      url.search = ''
+      url.searchParams.set('next', request.nextUrl.pathname)
       return NextResponse.redirect(url)
     }
 

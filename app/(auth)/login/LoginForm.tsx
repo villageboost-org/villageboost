@@ -15,7 +15,14 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { FieldError, Input, InputGroup, Label, TextField } from "@heroui/react";
+import {
+  Alert,
+  FieldError,
+  Input,
+  InputGroup,
+  Label,
+  TextField,
+} from "@heroui/react";
 import { EyeIcon } from "@/app/components/EyeIcon";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
@@ -50,6 +57,7 @@ export default function LoginForm() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = searchParams.get("next");
 
   // Client errors win; fallback to server errors after a submission
   const emailError = clientErrors.email ?? state?.errors?.email;
@@ -120,6 +128,17 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+      {next === "/start-campaign" && (
+        <Alert className="w-fit mx-auto" status="warning">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title className="text-sm!">
+              Please log in to create your campaign
+            </Alert.Title>
+          </Alert.Content>
+        </Alert>
+      )}
+
       {/* Email field */}
       <TextField
         fullWidth
@@ -132,7 +151,8 @@ export default function LoginForm() {
           setEmail(value);
           if (clientErrors.email)
             setClientErrors((p) => ({ ...p, email: undefined }));
-        }}>
+        }}
+      >
         <Label>Email Address</Label>
         <Input />
         <FieldError>{emailError}</FieldError>
@@ -148,7 +168,8 @@ export default function LoginForm() {
         onChange={() =>
           clientErrors.password &&
           setClientErrors((p) => ({ ...p, password: undefined }))
-        }>
+        }
+      >
         <Label>Password</Label>
         <InputGroup fullWidth>
           <InputGroup.Input />
@@ -157,7 +178,8 @@ export default function LoginForm() {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="flex items-center text-grey/60 hover:text-grey">
+              className="flex items-center text-grey/60 hover:text-grey"
+            >
               <EyeIcon />
             </button>
           </InputGroup.Suffix>
@@ -169,7 +191,8 @@ export default function LoginForm() {
       <div className="text-right -mt-4">
         <Link
           href="/forgot-password"
-          className="text-sm font-medium text-maroon hover:underline">
+          className="text-sm font-medium text-maroon hover:underline"
+        >
           Forgot Password?
         </Link>
       </div>
@@ -183,11 +206,13 @@ export default function LoginForm() {
           appearance: "interaction-only",
         }}
       />
-      {/* Submit */}
+
+      <input type="hidden" name="next" value={next ?? ""} />
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98]">
+        className="w-full rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98]"
+      >
         {pending ? "Logging in..." : "Log In"}
       </button>
 
@@ -207,7 +232,8 @@ export default function LoginForm() {
                 type="button"
                 onClick={handleResend}
                 disabled={resending}
-                className="font-semibold text-maroon underline underline-offset-2 disabled:opacity-50">
+                className="font-semibold text-maroon underline underline-offset-2 disabled:opacity-50"
+              >
                 {resending ? "Sending..." : "Resend it"}
               </button>
             </>
@@ -220,7 +246,8 @@ export default function LoginForm() {
         Don&apos;t have an account?
         <Link
           href="/sign-up"
-          className="font-semibold ml-1 text-maroon hover:underline">
+          className="font-semibold ml-1 text-maroon hover:underline"
+        >
           Register Now
         </Link>
       </p>

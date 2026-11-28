@@ -13,6 +13,7 @@ import { validateNewPassword } from "@/lib/validation/password";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { redirect } from "next/navigation";
+import { safeNextPath } from "@/lib/safeRedirect";
 
 // Types
 
@@ -288,6 +289,8 @@ export async function signIn(
   const password = formData.get("password") as string;
   const captchaToken =
     (formData.get("cf-turnstile-response") as string) || undefined;
+  // Where to go after logging in, e.g. "/start-campaign"
+  const next = safeNextPath(formData.get("next") as string | null, "/dashboard");
   const errors: AuthActionData["errors"] = {};
   const emailError = validateEmail(email);
   if (emailError) errors.email = emailError;
@@ -328,7 +331,7 @@ export async function signIn(
 
   // redirect() throws a special error internally — it must be called outside
   // of try/catch blocks. Next.js handles it as a navigation, not an error.
-  redirect("/dashboard");
+  redirect(next);
 }
 
 // ─── Sign Out ─────────────────────────────────────────────────────────────────
