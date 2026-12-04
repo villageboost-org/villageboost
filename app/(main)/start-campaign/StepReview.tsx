@@ -19,6 +19,10 @@ import { validateBasics } from "@/lib/validation/campaignBasics";
 import { validateStoryStep } from "@/lib/validation/campaignStory";
 import { validateFunding } from "@/lib/validation/campaignFunding";
 import { validateRewards } from "@/lib/validation/campaignRewards";
+import { toast } from "sonner";
+import { submitCampaign } from "@/app/actions/campaigns";
+import { compressImage } from "@/lib/compressImage";
+import { toCampaignFormData } from "./toCampaignFormData";
 
 type Props = {
   data: CampaignData;
@@ -37,6 +41,8 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
   const [coverUrl] = useState(() =>
     data.coverImage ? URL.createObjectURL(data.coverImage) : null,
   );
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedSlug, setSubmittedSlug] = useState<string | null>(null);
 
   const categoryLabel =
     CATEGORIES.find((c) => c.value === data.category)?.label ?? "No category";
@@ -48,7 +54,7 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
   const goalText = data.goal !== null ? formatKES(data.goal) : "Not set";
   const endText = data.endDate ? formatCampaignDate(data.endDate) : null;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const checks = [
       validateBasics(data),
       validateStoryStep(data),
@@ -57,8 +63,45 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
     ];
     const firstBad = checks.findIndex((e) => Object.keys(e).length > 0);
     if (firstBad !== -1) return onEdit(firstBad + 1); // send them to the step to fix
+    setSubmitting(true);
+
+    try {
+      const cover = await compressImage(data.coverImage!); // validation guarantees a cover
+      const result = await submitCampaign(toCampaignFormData(data, cover));
+
+      if (result.success) {
+        setSubmittedSlug(result.slug);
+      } else {
+        toast.error(result.message);
+        if (result.step) onEdit(result.step);
+      }
+    } catch {
+      toast.error(
+        "Something went wrong. Please check your connection and try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
+  if (submittedSlug) {
+    return (
+      <div className="py-10 text-center">
+        <div className="mx-auto mb-6 flex size-22 items-center justify-center rounded-full bg-[#DDE1FF]">
+          <CircleCheck
+            className="size-12 text-action"
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+        </div>
+        <h4 className="text-body-gray">Submitted for review!</h4>
+        <p className="mx-auto mt-2 max-w-md text-sm! text-body-gray">
+          Thanks! We&apos;ll review your campaign within 2 working days and
+          email you when it&apos;s live.
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-12">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
@@ -241,6 +284,7 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
       <div className="flex flex-wrap justify-between gap-4">
         <button
           onClick={onBack}
+          disabled={submitting}
           type="button"
           className="btn-secondary flex items-center gap-2"
         >
@@ -249,10 +293,11 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
         </button>
         <button
           onClick={handleSubmit}
+          disabled={submitting}
           type="button"
           className="btn-primary flex items-center gap-2"
         >
-          Submit for Review
+          {submitting ? "Submitting..." : "Submit for Review"}
           <ArrowRight size={22} />
         </button>
       </div>
