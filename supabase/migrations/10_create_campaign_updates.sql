@@ -1,4 +1,4 @@
--- 09_create_campaign_updates.sql
+-- 10_create_campaign_updates.sql
 -- Progress posts creators write for their backers.
 -- One campaign → many updates, shown newest first.
 

@@ -1,4 +1,4 @@
--- 11_handle_new_user.sql
+-- 12_handle_new_user.sql
 -- Auto-creates a public.users profile row the moment Supabase Auth
 -- creates the underlying auth.users account (works regardless of
 -- email-confirmation timing, since it doesn't rely on a client session).

@@ -1,4 +1,4 @@
--- 10_users_policies.sql
+-- 11_users_policies.sql
 -- Unlike contributors (guest checkout, no login), users are always
 -- authenticated Supabase Auth accounts — safe to let each user manage
 -- their own profile row directly.

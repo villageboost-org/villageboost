@@ -1,4 +1,4 @@
--- 06_create_rewards.sql
+-- 07_create_rewards.sql
 -- Reward tiers offered by a campaign. One campaign → many rewards.
 -- A contributor optionally selects one when contributing.
 -- Tiers are always displayed ascending by amount.

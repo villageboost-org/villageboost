@@ -1,3 +1,4 @@
+-- 05_contributors_policies.sql
 -- contributors: intentionally NO policies.
 -- RLS is enabled, so all anonymous/authenticated client access is denied.
 -- All legitimate access (guest checkout inserts, counter updates)

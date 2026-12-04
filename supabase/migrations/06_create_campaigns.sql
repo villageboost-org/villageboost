@@ -1,4 +1,4 @@
--- 05_create_campaigns.sql
+-- 06_create_campaigns.sql
 -- The fundraising projects creators launch on Village Boost.
 -- Lifecycle: draft → pending_review → live → (funded | failed)
 

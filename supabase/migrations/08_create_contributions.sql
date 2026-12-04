@@ -1,4 +1,4 @@
--- 07_create_contributions.sql
+-- 08_create_contributions.sql
 -- Each act of backing a campaign. Links campaign + contributor + (optional) reward.
 -- The central junction of the platform.
 

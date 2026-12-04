@@ -41,7 +41,7 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
   const categoryLabel =
     CATEGORIES.find((c) => c.value === data.category)?.label ?? "No category";
   const rewardCount = data.rewards.length;
-  // Tiers are always shown cheapest first (see 06_create_reward.sql)
+  // Tiers are always shown cheapest first (see 07_create_rewards.sql)
   const sortedRewards = [...data.rewards].sort(
     (a, b) => (a.amount ?? 0) - (b.amount ?? 0),
   );

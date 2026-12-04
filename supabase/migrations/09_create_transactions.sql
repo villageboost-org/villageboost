@@ -1,4 +1,4 @@
--- 08_create_transactions.sql
+-- 09_create_transactions.sql
 -- Paystack payment records. One per contribution (one-to-one in practice).
 -- Stores the raw payment data from Paystack for auditing and debugging.
 
