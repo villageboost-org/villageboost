@@ -20,6 +20,7 @@ import { validateStoryStep } from "@/lib/validation/campaignStory";
 import { validateFunding } from "@/lib/validation/campaignFunding";
 import { validateRewards } from "@/lib/validation/campaignRewards";
 import { toast } from "sonner";
+import Confetti from "react-confetti";
 import { submitCampaign } from "@/app/actions/campaigns";
 import { compressImage } from "@/lib/compressImage";
 import { toCampaignFormData } from "./toCampaignFormData";
@@ -87,6 +88,20 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
   if (submittedSlug) {
     return (
       <div className="py-10 text-center">
+        {/* One burst of brand-coloured confetti, same as the sign-up success screen */}
+        <Confetti
+          recycle={false}
+          numberOfPieces={400}
+          colors={[
+            "#1b1c1a",
+            "#f2421e",
+            "#ffd028",
+            "#16d09a",
+            "#3463ff",
+            "#ff4d8f",
+          ]}
+          style={{ position: "fixed", zIndex: 60 }}
+        />
         <div className="mx-auto mb-6 flex size-22 items-center justify-center rounded-full bg-[#DDE1FF]">
           <CircleCheck
             className="size-12 text-action"
