@@ -119,7 +119,7 @@ export default function Header({ user }: { user: HeaderUser }) {
 
         <nav className="hidden items-center gap-6 text-sm font-medium text-body-gray lg:flex">
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.label}
               href={link.href}
               className={`transition-colors hover:text-ink ${
@@ -127,19 +127,19 @@ export default function Header({ user }: { user: HeaderUser }) {
               }`}
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-3 lg:gap-5">
           {user ? (
             <>
-              <a
+              <Link
                 href="/start-campaign"
                 className="btn-primary hidden lg:inline-block"
               >
                 Start a campaign
-              </a>
+              </Link>
               <Dropdown>
                 <Dropdown.Trigger
                   aria-label={`Account menu for ${user.fullName}`}
@@ -205,18 +205,18 @@ export default function Header({ user }: { user: HeaderUser }) {
             </>
           ) : (
             <>
-              <a
+              <Link
                 href="/login"
                 className="hidden text-sm font-medium text-body-gray hover:text-ink transition-colors lg:inline"
               >
                 Login
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/start-campaign"
                 className="btn-primary hidden lg:inline-block"
               >
                 Start a campaign
-              </a>
+              </Link>
             </>
           )}
 
@@ -257,35 +257,35 @@ export default function Header({ user }: { user: HeaderUser }) {
           </button>
           <div className="border-b border-ink/10 pb-6">
             {user ? (
-              <a
+              <Link
                 href="/start-campaign"
                 className="btn-primary text-center text-sm"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Start a campaign
-              </a>
+              </Link>
             ) : (
               <div className="flex flex-row gap-3">
-                <a
+                <Link
                   href="/login"
                   className="text-sm btn-secondary text-center self-start"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Login
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/start-campaign"
                   className="text-sm btn-primary text-center self-start"
                   onClick={() => setIsMenuOpen(false)}
                 >
                   Start a campaign
-                </a>
+                </Link>
               </div>
             )}
           </div>
 
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.label}
               href={link.href}
               className={`text-sm font-medium transition-colors hover:text-ink ${
@@ -294,7 +294,7 @@ export default function Header({ user }: { user: HeaderUser }) {
               onClick={() => setIsMenuOpen(false)}
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
       </header>
