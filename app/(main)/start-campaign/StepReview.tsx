@@ -24,6 +24,7 @@ import Confetti from "react-confetti";
 import { submitCampaign } from "@/app/actions/campaigns";
 import { compressImage } from "@/lib/compressImage";
 import { toCampaignFormData } from "./toCampaignFormData";
+import Link from "next/link";
 
 type Props = {
   data: CampaignData;
@@ -87,7 +88,7 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
 
   if (submittedSlug) {
     return (
-      <div className="py-10 text-center">
+      <div className="py-4 text-center">
         {/* One burst of brand-coloured confetti, same as the sign-up success screen */}
         <Confetti
           recycle={false}
@@ -114,6 +115,13 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
           Thanks! We&apos;ll review your campaign within 2 working days and
           email you when it&apos;s live.
         </p>
+        <Link
+          href="/dashboard"
+          className="btn-primary inline-flex items-center gap-2 mt-8"
+        >
+          Go to Dashboard
+          <ArrowRight size={22} />
+        </Link>
       </div>
     );
   }
