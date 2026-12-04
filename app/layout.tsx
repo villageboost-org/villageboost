@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Epilogue, Manrope } from "next/font/google";
 import "./globals.css";
 import Header from "@/app/components/Header";
+import Providers from "@/app/providers";
 import { createClient } from "@/lib/supabase/server";
 
 const epilogue = Epilogue({
@@ -44,8 +45,10 @@ export default async function RootLayout({
       lang="en"
       className={`${epilogue.variable} ${manrope.variable} h-full scroll-smooth`}>
       <body className="h-full flex flex-col" suppressHydrationWarning>
-        <Header user={headerUser} />
-        {children}
+        <Providers>
+          <Header user={headerUser} />
+          {children}
+        </Providers>
       </body>
     </html>
   );
