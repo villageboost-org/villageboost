@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import motif16 from "@/public/motif-16.svg";
 import CampaignWizard from "./CampaignWizard";
+import { Toaster } from "sonner";
 
 export const metadata = {
   title: "Start a Campaign | Village Boost",
@@ -37,6 +38,12 @@ export default async function StartCampaignPage() {
 
         <CampaignWizard />
       </div>
+      {/* Pop-up messages, e.g. when submitting fails. Same setup as the auth pages. */}
+      <Toaster
+        position="top-right"
+        richColors
+        toastOptions={{ style: { fontFamily: "var(--font-manrope)" } }}
+      />
     </main>
   );
 }
