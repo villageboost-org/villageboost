@@ -35,6 +35,8 @@ type Props = {
   submitting: boolean;
   // The Turnstile widget, owned by SignUpWizard (which submits) and shown here
   captcha?: React.ReactNode;
+  // False until the Turnstile widget has a token; the submit button waits for it
+  captchaReady: boolean;
 };
 
 export default function StepThree({
@@ -44,6 +46,7 @@ export default function StepThree({
   onSubmit,
   submitting,
   captcha,
+  captchaReady,
 }: Props) {
   const [touched, setTouched] = useState<{ platform: boolean; url: boolean }[]>(
     data.links.map(() => ({ platform: false, url: false })),
@@ -231,8 +234,8 @@ export default function StepThree({
         <button
           type="button"
           onClick={handleComplete}
-          disabled={submitting}
-          className="flex flex-2 items-center justify-center gap-2 rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98] disabled:opacity-60">
+          disabled={submitting || !captchaReady}
+          className="flex flex-2 items-center justify-center gap-2 rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100">
           {submitting ? (
             <>
               Creating account...
@@ -250,6 +253,8 @@ export default function StepThree({
                 />
               </svg>
             </>
+          ) : !captchaReady ? (
+            "Getting ready..."
           ) : (
             <>
               Complete Registration

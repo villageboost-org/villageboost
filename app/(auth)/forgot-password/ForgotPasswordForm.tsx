@@ -31,6 +31,9 @@ export default function ForgotPasswordForm() {
 
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
+  // True once Turnstile has a fresh token. Each token works once, so it goes
+  // back to false when a request uses it, until Turnstile makes a new one.
+  const [captchaReady, setCaptchaReady] = useState(false);
 
   const emailError = clientErrors.email ?? state?.errors?.email;
 
@@ -43,6 +46,7 @@ export default function ForgotPasswordForm() {
       return;
     }
     setClientErrors({});
+    setCaptchaReady(false); // this request uses up the token
     startTransition(() => formAction(formData));
   };
 
@@ -87,14 +91,17 @@ export default function ForgotPasswordForm() {
           theme: "light",
           appearance: "interaction-only",
         }}
+        onSuccess={() => setCaptchaReady(true)}
+        onError={() => setCaptchaReady(false)}
+        onExpire={() => setCaptchaReady(false)}
       />
 
       {/* Submit */}
       <button
         type="submit"
-        disabled={pending}
-        className="w-full rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98]">
-        {pending ? "Sending..." : "Send Email"}
+        disabled={pending || !captchaReady}
+        className="w-full rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100">
+        {pending ? "Sending..." : !captchaReady ? "Getting ready..." : "Send Email"}
       </button>
 
       {/* Back to login */}

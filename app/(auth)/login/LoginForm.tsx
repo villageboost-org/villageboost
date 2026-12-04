@@ -50,6 +50,9 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
 
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
+  // True once Turnstile has a fresh token. Each token works once, so it goes
+  // back to false when a request uses it, until Turnstile makes a new one.
+  const [captchaReady, setCaptchaReady] = useState(false);
 
   // Resending the confirmation email for an unconfirmed account
   const [resending, setResending] = useState(false);
@@ -95,6 +98,7 @@ export default function LoginForm() {
       return;
     }
     setClientErrors({});
+    setCaptchaReady(false); // this request uses up the token
     startTransition(() => formAction(formData));
   };
 
@@ -109,6 +113,7 @@ export default function LoginForm() {
 
   async function handleResend() {
     setResending(true);
+    setCaptchaReady(false); // this request uses up the token
     const result = await resendConfirmation(
       email.trim(),
       turnstileRef.current?.getResponse(),
@@ -205,15 +210,18 @@ export default function LoginForm() {
           theme: "light",
           appearance: "interaction-only",
         }}
+        onSuccess={() => setCaptchaReady(true)}
+        onError={() => setCaptchaReady(false)}
+        onExpire={() => setCaptchaReady(false)}
       />
 
       <input type="hidden" name="next" value={next ?? ""} />
       <button
         type="submit"
-        disabled={pending}
-        className="w-full rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98]"
+        disabled={pending || !captchaReady}
+        className="w-full rounded-full bg-maroon py-3 text-base font-semibold text-white transition hover:bg-maroon/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
       >
-        {pending ? "Logging in..." : "Log In"}
+        {pending ? "Logging in..." : !captchaReady ? "Getting ready..." : "Log In"}
       </button>
 
       {/* Unconfirmed account: offer a fresh confirmation email */}
@@ -231,7 +239,7 @@ export default function LoginForm() {
               <button
                 type="button"
                 onClick={handleResend}
-                disabled={resending}
+                disabled={resending || !captchaReady}
                 className="font-semibold text-maroon underline underline-offset-2 disabled:opacity-50"
               >
                 {resending ? "Sending..." : "Resend it"}

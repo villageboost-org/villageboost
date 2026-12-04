@@ -43,11 +43,20 @@ export default function SignUpWizard() {
   // One Turnstile widget at a time: on step 3 for sign-up, then on the
   // success screen for resending. Both read their token from this ref.
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
+  // True once Turnstile has a fresh token. Each token works once, so it goes
+  // back to false when a request uses it, until Turnstile makes a new one.
+  const [captchaReady, setCaptchaReady] = useState(false);
   const captcha = (
     <Turnstile
       ref={turnstileRef}
       siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
       options={{ size: "flexible", theme: "light", appearance: "interaction-only" }}
+      // The widget is re-created when step 3 or the success screen appears,
+      // so start each new one as "not ready" until it has a token.
+      onWidgetLoad={() => setCaptchaReady(false)}
+      onSuccess={() => setCaptchaReady(true)}
+      onError={() => setCaptchaReady(false)}
+      onExpire={() => setCaptchaReady(false)}
     />
   );
 
@@ -65,6 +74,7 @@ export default function SignUpWizard() {
 
   async function handleSubmit() {
     setSubmitting(true); // disables the button while submitting
+    setCaptchaReady(false); // this request uses up the token
 
     const formData = new FormData();
     formData.set("fullName", data.fullName);
@@ -127,6 +137,7 @@ export default function SignUpWizard() {
 
   async function handleResend() {
     setResending(true);
+    setCaptchaReady(false); // this request uses up the token
     const result = await resendConfirmation(
       data.email,
       turnstileRef.current?.getResponse(),
@@ -191,7 +202,7 @@ export default function SignUpWizard() {
             <button
               type="button"
               onClick={handleResend}
-              disabled={resending}
+              disabled={resending || !captchaReady}
               className="font-semibold text-maroon underline underline-offset-2 disabled:opacity-50">
               {resending ? "Sending..." : "Resend it"}
             </button>
@@ -245,6 +256,7 @@ export default function SignUpWizard() {
           onSubmit={handleSubmit}
           submitting={submitting}
           captcha={captcha}
+          captchaReady={captchaReady}
         />
       )}
     </div>
