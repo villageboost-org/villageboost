@@ -7,6 +7,7 @@ import {
   TextArea,
   TextField,
   Input,
+  Description,
 } from "@heroui/react";
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
 import {
@@ -112,6 +113,57 @@ export default function StepRewards({ data, onUpdate, onNext, onBack }: Props) {
                     <FieldError>{errors[tier.id]?.amount}</FieldError>
                   </NumberField>
 
+                  {/* Delivery time: required */}
+                  <NumberField
+                    fullWidth
+                    name={`rewards.${i}.deliveryDays`}
+                    step={1}
+                    formatOptions={{ maximumFractionDigits: 0 }}
+                    value={tier.deliveryDays ?? NaN}
+                    onChange={(v) =>
+                      updateTier(tier.id, {
+                        deliveryDays: Number.isNaN(v) ? null : v,
+                      })
+                    }
+                    isInvalid={!!errors[tier.id]?.deliveryDays}
+                  >
+                    <Label>Estimated Delivery (days)</Label>
+                    <NumberField.Group>
+                      <NumberField.Input placeholder="30" />
+                    </NumberField.Group>
+                    <Description className="mt-1 text-xs text-body-gray">
+                      How soon after your campaign ends will you deliver this
+                      reward?
+                    </Description>
+                    <FieldError>{errors[tier.id]?.deliveryDays}</FieldError>
+                  </NumberField>
+
+                  {/* Limited quantity: optional */}
+                  <NumberField
+                    fullWidth
+                    name={`rewards.${i}.quantityAvailable`}
+                    step={1}
+                    formatOptions={{ maximumFractionDigits: 0 }}
+                    value={tier.quantityAvailable ?? NaN}
+                    onChange={(v) =>
+                      updateTier(tier.id, {
+                        quantityAvailable: Number.isNaN(v) ? null : v,
+                      })
+                    }
+                    isInvalid={!!errors[tier.id]?.quantityAvailable}
+                  >
+                    <Label>Quantity Available</Label>
+                    <NumberField.Group>
+                      <NumberField.Input placeholder="Unlimited" />
+                    </NumberField.Group>
+                    <Description className="mt-1 text-xs text-body-gray">
+                      Leave blank if there&apos;s no limit
+                    </Description>
+                    <FieldError>
+                      {errors[tier.id]?.quantityAvailable}
+                    </FieldError>
+                  </NumberField>
+
                   {/* Description: spans both columns */}
                   <TextField
                     fullWidth
@@ -125,7 +177,7 @@ export default function StepRewards({ data, onUpdate, onNext, onBack }: Props) {
                     <TextArea
                       rows={5}
                       className="rounded-2xl"
-                      placeholder="What do contributors at this level get, and when?"
+                      placeholder="What do contributors at this level get?"
                     />
                     <FieldError>{errors[tier.id]?.description}</FieldError>
                   </TextField>
