@@ -19,11 +19,15 @@ export function toCampaignFormData(data: CampaignData, cover: File): FormData {
   formData.set(
     "rewards",
     JSON.stringify(
-      data.rewards.map(({ title, amount, description }) => ({
-        title,
-        amount,
-        description,
-      })),
+      data.rewards.map(
+        ({ title, amount, description, quantityAvailable, deliveryDays }) => ({
+          title,
+          amount,
+          description,
+          quantityAvailable,
+          deliveryDays,
+        }),
+      ),
     ),
   );
   formData.set("coverImage", cover);
