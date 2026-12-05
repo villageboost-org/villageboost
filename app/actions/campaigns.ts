@@ -184,6 +184,8 @@ export async function submitCampaign(
         title: r.title.trim(),
         description: r.description.trim(),
         amount: r.amount,
+        quantity_available: r.quantityAvailable,
+        delivery_days: r.deliveryDays,
       })),
     );
 
@@ -238,6 +240,8 @@ type ParsedReward = {
   title: string;
   amount: number | null;
   description: string;
+  quantityAvailable: number | null;
+  deliveryDays: number | null;
 };
 
 // The rewards JSON from the form, in the shape the validator expects.
@@ -258,6 +262,10 @@ function parseRewards(json: string): ParsedReward[] | null {
       title: typeof item.title === "string" ? item.title : "",
       amount: typeof item.amount === "number" ? item.amount : null,
       description: typeof item.description === "string" ? item.description : "",
+      quantityAvailable:
+        typeof item.quantityAvailable === "number" ? item.quantityAvailable : null,
+      deliveryDays:
+        typeof item.deliveryDays === "number" ? item.deliveryDays : null,
     };
   });
 }
