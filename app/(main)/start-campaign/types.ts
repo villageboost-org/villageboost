@@ -27,4 +27,6 @@ export interface RewardTier {
   title: string;
   amount: number | null; // whole KES
   description: string;
+  quantityAvailable: number | null; // null = unlimited
+  deliveryDays: number | null; // days after the campaign ends
 }
