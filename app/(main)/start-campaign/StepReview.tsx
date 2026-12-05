@@ -295,6 +295,21 @@ export default function StepReview({ data, onEdit, onBack }: Props) {
                       <span>
                         {tier.amount !== null ? formatKES(tier.amount) : "—"}
                       </span>
+                      <span aria-hidden="true">•</span>
+                      <span>
+                        {tier.quantityAvailable !== null
+                          ? `${tier.quantityAvailable.toLocaleString()} available`
+                          : "Unlimited"}
+                      </span>
+                      {tier.deliveryDays !== null && (
+                        <>
+                          <span aria-hidden="true">•</span>
+                          <span>
+                            Delivered within {tier.deliveryDays} day
+                            {tier.deliveryDays === 1 ? "" : "s"}
+                          </span>
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>
