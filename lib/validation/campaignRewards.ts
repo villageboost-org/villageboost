@@ -1,18 +1,24 @@
 export const MAX_TIERS = 6;
 export const REWARD_TITLE_MIN = 10;
 export const REWARD_AMOUNT_MIN = 100; // KES
+export const DELIVERY_DAYS_MAX = 365; // matches the database check
+export const QUANTITY_MAX = 100_000;
 
 type Tier = {
   id: string;
   title: string;
   amount: number | null;
   description: string;
+  quantityAvailable: number | null;
+  deliveryDays: number | null;
 };
 
 export type TierErrors = {
   title?: string;
   amount?: string;
   description?: string;
+  quantityAvailable?: string;
+  deliveryDays?: string;
 };
 
 // Errors for each tier, keyed by the tier's id.
@@ -27,7 +33,14 @@ function tierId(): string {
 
 // A blank tier, ready to add to the list.
 export function createEmptyTier(): Tier {
-  return { id: tierId(), title: "", amount: null, description: "" };
+  return {
+    id: tierId(),
+    title: "",
+    amount: null,
+    description: "",
+    quantityAvailable: null,
+    deliveryDays: null,
+  };
 }
 
 export function validateTier(tier: Tier, goal: number | null): TierErrors {
@@ -50,6 +63,25 @@ export function validateTier(tier: Tier, goal: number | null): TierErrors {
 
   const description = tier.description.trim();
   if (!description) errors.description = "Describe what contributors get";
+
+  // Required: contributors want to know roughly when they'll get it
+  const { deliveryDays } = tier;
+  if (deliveryDays === null || Number.isNaN(deliveryDays))
+    errors.deliveryDays = "Say roughly how many days delivery will take";
+  else if (!Number.isInteger(deliveryDays) || deliveryDays < 1)
+    errors.deliveryDays = "Use a whole number of days, at least 1";
+  else if (deliveryDays > DELIVERY_DAYS_MAX)
+    errors.deliveryDays = `Delivery can be at most ${DELIVERY_DAYS_MAX} days`;
+
+  // Optional: blank means unlimited
+  const { quantityAvailable } = tier;
+  if (quantityAvailable !== null && !Number.isNaN(quantityAvailable)) {
+    if (!Number.isInteger(quantityAvailable) || quantityAvailable < 1)
+      errors.quantityAvailable =
+        "Use a whole number, at least 1, or leave it blank for unlimited";
+    else if (quantityAvailable > QUANTITY_MAX)
+      errors.quantityAvailable = `Limit can be at most ${QUANTITY_MAX.toLocaleString()}, or leave it blank for unlimited`;
+  }
 
   return errors;
 }
